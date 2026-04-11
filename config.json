@@ -1,0 +1,26 @@
+{
+  "threshold": 2500,
+  "snr_ratio": 6.0,
+  "impulse_ratio": 3.0,
+  "min_delay": 0.18,
+  "max_delay": 0.85,
+  "cooldown": 1.5,
+  "web_port": 5001,
+  "actions": {
+    "single": {
+      "enabled": true,
+      "description": "Single Clap → Hello!",
+      "command": ""
+    },
+    "double": {
+      "enabled": true,
+      "description": "Double Clap → Open YouTube",
+      "command": "open https://youtube.com"
+    },
+    "triple": {
+      "enabled": true,
+      "description": "Triple Clap → Open GitHub",
+      "command": "open https://github.com/bhoomika28-bhoomi"
+    }
+  }
+}

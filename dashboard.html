@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>clap-AGI · Live Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@700;800&display=swap');
+
+  :root {
+    --bg:       #0a0a0f;
+    --surface:  #111118;
+    --border:   #1e1e2e;
+    --cyan:     #00f5d4;
+    --green:    #39ff14;
+    --yellow:   #ffd60a;
+    --red:      #ff4757;
+    --dim:      #4a4a6a;
+    --text:     #e0e0f0;
+    --mono:     'JetBrains Mono', monospace;
+    --display:  'Syne', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  /* ── HEADER ── */
+  header { display: flex; align-items: center; gap: 20px; margin-bottom: 40px; }
+  .logo { font-family: var(--display); font-size: 2rem; font-weight: 800; letter-spacing: -1px; }
+  .logo span { color: var(--cyan); }
+  .badge {
+    font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase;
+    background: var(--border); border: 1px solid var(--dim);
+    padding: 4px 10px; border-radius: 4px; color: var(--dim);
+  }
+  .status-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--dim); margin-left: auto;
+    transition: background 0.3s;
+  }
+  .status-dot.live { background: var(--green); box-shadow: 0 0 12px var(--green); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.4 } }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 24px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .kpi:hover { border-color: var(--cyan); box-shadow: 0 0 20px rgba(0,245,212,0.07); }
+  .kpi-label { font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; }
+  .kpi-val { font-family: var(--display); font-size: 2.2rem; font-weight: 800; line-height: 1; }
+  .kpi-val.cyan   { color: var(--cyan); }
+  .kpi-val.green  { color: var(--green); }
+  .kpi-val.yellow { color: var(--yellow); }
+  .kpi-val.red    { color: var(--red); }
+
+  /* ── METER ── */
+  .meter-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 32px; }
+  .section-title { font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); margin-bottom: 16px; }
+  .meter-track { height: 8px; background: var(--border); border-radius: 8px; overflow: hidden; position: relative; }
+  .meter-fill {
+    height: 100%; width: 0%; border-radius: 8px;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    transition: width 0.1s, background 0.2s;
+  }
+  .meter-fill.hot { background: linear-gradient(90deg, var(--yellow), var(--red)); }
+  .meter-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.65rem; color: var(--dim); }
+  .threshold-marker {
+    position: absolute; top: 0; bottom: 0; width: 2px;
+    background: var(--yellow); opacity: 0.7;
+    transition: left 0.3s;
+  }
+
+  /* ── THRESHOLD SLIDER ── */
+  .slider-row { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+  .slider-row label { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+  input[type=range] {
+    flex: 1; -webkit-appearance: none; height: 4px;
+    background: var(--border); border-radius: 4px; outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--cyan); border: 2px solid var(--bg); cursor: pointer;
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .slider-val { font-size: 0.9rem; color: var(--cyan); min-width: 50px; text-align: right; }
+  .apply-btn {
+    background: var(--cyan); color: var(--bg); border: none; border-radius: 6px;
+    padding: 6px 14px; font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .apply-btn:hover { opacity: 0.85; }
+  .apply-btn:active { transform: scale(0.97); }
+
+  /* ── CLAP VISUALIZER ── */
+  .clap-ring {
+    width: 120px; height: 120px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; margin: 0 auto 8px;
+    transition: box-shadow 0.15s, border-color 0.15s;
+    background: radial-gradient(circle at 40% 35%, #18181f, #0a0a0f);
+  }
+  .clap-ring.fired {
+    border-color: var(--cyan);
+    box-shadow: 0 0 40px var(--cyan), 0 0 80px rgba(0,245,212,0.3);
+    animation: ringPop 0.4s ease-out;
+  }
+  @keyframes ringPop {
+    0%   { transform: scale(1.15); }
+    60%  { transform: scale(0.97); }
+    100% { transform: scale(1); }
+  }
+  .clap-center { text-align: center; margin-bottom: 24px; }
+  .clap-label { font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); }
+  .clap-pattern { font-family: var(--display); font-size: 1.1rem; font-weight: 800; color: var(--cyan); min-height: 1.4rem; margin-top: 4px; }
+
+  /* ── EVENT LOG ── */
+  .log-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .log-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  .log-table th { text-align: left; font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); padding: 0 12px 12px; border-bottom: 1px solid var(--border); }
+  .log-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .log-table tr:last-child td { border-bottom: none; }
+  .log-table tr { transition: background 0.15s; }
+  .log-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge-single { color: var(--green); }
+  .badge-double { color: var(--cyan); }
+  .badge-triple { color: var(--yellow); }
+  .badge-many   { color: var(--red); }
+  .dots { letter-spacing: 3px; }
+  .empty { color: var(--dim); text-align: center; padding: 32px; font-size: 0.8rem; letter-spacing: 2px; }
+
+  /* ── ROW FLASH ── */
+  @keyframes rowIn {
+    from { background: rgba(0,245,212,0.15); }
+    to   { background: transparent; }
+  }
+  .log-table tr.new-row td { animation: rowIn 1s ease-out; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">clap<span>-AGI</span></div>
+    <div class="badge">LIVE DASHBOARD</div>
+    <div class="status-dot" id="statusDot"></div>
+  </header>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Total Claps</div>
+      <div class="kpi-val cyan" id="kpiTotal">0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Last Peak</div>
+      <div class="kpi-val green" id="kpiPeak">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Noise Floor</div>
+      <div class="kpi-val yellow" id="kpiNoise">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Threshold</div>
+      <div class="kpi-val red" id="kpiThreshold">—</div>
+    </div>
+  </div>
+
+  <!-- Clap Visualizer -->
+  <div class="meter-section" style="display:flex;gap:32px;align-items:center;flex-wrap:wrap;">
+    <div class="clap-center" style="min-width:140px;">
+      <div class="clap-ring" id="clapRing">👏</div>
+      <div class="clap-label">Last Pattern</div>
+      <div class="clap-pattern" id="clapPattern">—</div>
+    </div>
+
+    <div style="flex:1;min-width:220px;">
+      <div class="section-title">Live Audio Level</div>
+      <div class="meter-track" id="meterTrack">
+        <div class="threshold-marker" id="thresholdMarker"></div>
+        <div class="meter-fill" id="meterFill"></div>
+      </div>
+      <div class="meter-labels">
+        <span>0</span>
+        <span id="meterPeakLabel">peak: —</span>
+        <span>32767</span>
+      </div>
+
+      <div class="slider-row" style="margin-top:24px;">
+        <label>Threshold</label>
+        <input type="range" id="threshSlider" min="500" max="15000" step="100" value="2500">
+        <span class="slider-val" id="threshVal">2500</span>
+        <button class="apply-btn" id="applyBtn">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Log -->
+  <div class="log-section">
+    <div class="section-title">Event Log</div>
+    <table class="log-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Pattern</th>
+          <th>Count</th>
+          <th>Peak Amplitude</th>
+          <th>Dots</th>
+        </tr>
+      </thead>
+      <tbody id="logBody">
+        <tr><td colspan="5" class="empty">— No claps detected yet —</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  const MAX_AMPLITUDE = 32767;
+  let prevTotal = 0;
+  let prevEventsLen = 0;
+  let currentThreshold = 2500;
+
+  const statusDot     = document.getElementById('statusDot');
+  const kpiTotal      = document.getElementById('kpiTotal');
+  const kpiPeak       = document.getElementById('kpiPeak');
+  const kpiNoise      = document.getElementById('kpiNoise');
+  const kpiThreshold  = document.getElementById('kpiThreshold');
+  const meterFill     = document.getElementById('meterFill');
+  const meterTrack    = document.getElementById('meterTrack');
+  const threshMarker  = document.getElementById('thresholdMarker');
+  const meterPeakLbl  = document.getElementById('meterPeakLabel');
+  const clapRing      = document.getElementById('clapRing');
+  const clapPattern   = document.getElementById('clapPattern');
+  const logBody       = document.getElementById('logBody');
+  const threshSlider  = document.getElementById('threshSlider');
+  const threshVal     = document.getElementById('threshVal');
+  const applyBtn      = document.getElementById('applyBtn');
+
+  // Slider live update
+  threshSlider.addEventListener('input', () => {
+    threshVal.textContent = threshSlider.value;
+  });
+
+  applyBtn.addEventListener('click', async () => {
+    const val = parseInt(threshSlider.value);
+    applyBtn.textContent = '…';
+    try {
+      const res = await fetch('/api/threshold', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({value: val})
+      });
+      const data = await res.json();
+      if (data.ok) {
+        currentThreshold = data.threshold;
+        applyBtn.textContent = '✔';
+        setTimeout(() => applyBtn.textContent = 'Apply', 1500);
+      }
+    } catch { applyBtn.textContent = 'Apply'; }
+  });
+
+  const patternEmoji = { single:'☝️', double:'✌️', triple:'🤟', many:'🙌' };
+  const patternClass = { single:'badge-single', double:'badge-double', triple:'badge-triple', many:'badge-many' };
+  const patternDots  = { single:'●', double:'●●', triple:'●●●', many:'●●●+' };
+
+  function renderLog(events) {
+    if (!events || events.length === 0) {
+      logBody.innerHTML = '<tr><td colspan="5" class="empty">— No claps detected yet —</td></tr>';
+      return;
+    }
+    const isNew = events.length > prevEventsLen;
+    prevEventsLen = events.length;
+
+    logBody.innerHTML = events.map((e, i) => `
+      <tr class="${i === 0 && isNew ? 'new-row' : ''}">
+        <td style="color:var(--dim)">${e.time}</td>
+        <td class="${patternClass[e.pattern] || ''}">
+          ${patternEmoji[e.pattern] || '👏'} ${e.pattern.charAt(0).toUpperCase() + e.pattern.slice(1)}
+        </td>
+        <td>${e.count}</td>
+        <td>${e.peak.toLocaleString()}</td>
+        <td class="dots" style="color:var(--cyan);letter-spacing:4px">${patternDots[e.pattern] || '●'.repeat(e.count)}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function poll() {
+    try {
+      const res  = await fetch('/api/state');
+      const data = await res.json();
+
+      // Status dot
+      statusDot.classList.toggle('live', data.listening);
+
+      // KPIs
+      kpiTotal.textContent     = data.total;
+      kpiPeak.textContent      = data.last_peak.toLocaleString();
+      kpiNoise.textContent     = Math.round(data.noise_floor);
+      kpiThreshold.textContent = data.threshold;
+      currentThreshold         = data.threshold;
+
+      // Sync slider if not being dragged
+      if (document.activeElement !== threshSlider) {
+        threshSlider.value  = data.threshold;
+        threshVal.textContent = data.threshold;
+      }
+
+      // Meter
+      const pct = Math.min(100, (data.last_peak / MAX_AMPLITUDE) * 100);
+      meterFill.style.width = pct + '%';
+      meterFill.classList.toggle('hot', data.last_peak > data.threshold);
+      meterPeakLbl.textContent = `peak: ${data.last_peak.toLocaleString()}`;
+
+      // Threshold marker
+      const tPct = Math.min(100, (data.threshold / MAX_AMPLITUDE) * 100);
+      threshMarker.style.left = tPct + '%';
+
+      // Clap ring flash
+      if (data.total > prevTotal && data.events.length > 0) {
+        const latest = data.events[0];
+        clapRing.classList.remove('fired');
+        void clapRing.offsetWidth; // reflow to restart animation
+        clapRing.classList.add('fired');
+        clapPattern.textContent = `${patternEmoji[latest.pattern] || '👏'} ${latest.pattern}`;
+        setTimeout(() => clapRing.classList.remove('fired'), 500);
+      }
+      prevTotal = data.total;
+
+      renderLog(data.events);
+    } catch (e) {
+      statusDot.classList.remove('live');
+    }
+  }
+
+  poll();
+  setInterval(poll, 300);
+</script>
+</body>
+</html>
