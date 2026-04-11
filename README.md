@@ -48,7 +48,7 @@
 ---
 
 ### 🖥️ Terminal / CLI View
-(<img width="1293" height="596" alt="image" src="https://github.com/user-attachments/assets/8c4c67c7-e058-4b6e-a6cd-0ff7bd03ea2e" />
+<img width="1293" height="596" alt="image" src="https://github.com/user-attachments/assets/8c4c67c7-e058-4b6e-a6cd-0ff7bd03ea2e" />
 
 <!-- 📸 Upload your terminal screenshot here → rename it to screenshots/terminal.png -->
 
