@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![clap-AGI Banner](<img width="617" height="168" alt="image" src="https://github.com/user-attachments/assets/5075cf3e-4d7c-4fdb-b29b-649f445574eb" />
+(<img width="617" height="168" alt="image" src="https://github.com/user-attachments/assets/5075cf3e-4d7c-4fdb-b29b-649f445574eb" />
 g)
 <!-- 📸 Replace with your banner/hero screenshot -->
 
