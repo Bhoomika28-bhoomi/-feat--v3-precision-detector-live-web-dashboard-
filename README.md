@@ -2,7 +2,8 @@
 
 <div align="center">
 
-![clap-AGI Banner](screenshots/banner.png)
+![clap-AGI Banner](<img width="617" height="168" alt="image" src="https://github.com/user-attachments/assets/5075cf3e-4d7c-4fdb-b29b-649f445574eb" />
+g)
 <!-- 📸 Replace with your banner/hero screenshot -->
 
 **Precision Clap Detection + Live Web Dashboard**
@@ -22,6 +23,37 @@
 **clap-AGI v3** is a real-time clap-detection engine that maps sound patterns to system actions — think smart home, but for your laptop. Built on a **5-gate precision detector**, it completely eliminates false positives from music, fans, voices, and ambient noise.
 
 ---
+
+## 🖼️ Screenshots
+
+### 🌐 Live Web Dashboard
+![Dashboard Screenshot](<img width="1600" height="731" alt="image" src="https://github.com/user-attachments/assets/d5cc18c9-18b7-4d86-9c04-6825dde6a845" />
+)
+<!-- 📸 Upload your dashboard screenshot here → rename it to screenshots/dashboard.png -->
+
+---
+
+### 📊 Audio Meter & Threshold Slider
+![Audio Meter](<img width="1323" height="776" alt="image" src="https://github.com/user-attachments/assets/c78bd48d-e129-4f53-bb02-6e958a5f2494" />
+)
+<!-- 📸 Upload your audio meter screenshot here → rename it to screenshots/audio_meter.png -->
+
+---
+
+### 📋 Event Log
+![Event Log](<img width="1293" height="718" alt="image" src="https://github.com/user-attachments/assets/cd3a56e2-d9a0-4581-9010-562aa7c81107" />
+)
+<!-- 📸 Upload your event log screenshot here → rename it to screenshots/event_log.png -->
+
+---
+
+### 🖥️ Terminal / CLI View
+![Terminal View](<img width="1293" height="596" alt="image" src="https://github.com/user-attachments/assets/8c4c67c7-e058-4b6e-a6cd-0ff7bd03ea2e" />
+)
+<!-- 📸 Upload your terminal screenshot here → rename it to screenshots/terminal.png -->
+
+---
+
 ## ✨ What's New in v3
 
 | Feature | Details |
@@ -107,6 +139,7 @@ clap-AGI/
 │   └── dashboard.html      # Live web dashboard UI
 ├── config.json             # Tunable detector config
 ├── requirements.txt        # Python dependencies
+├── screenshots/            # 📸 Add your screenshots here
 │   ├── banner.png
 │   ├── dashboard.png
 │   ├── audio_meter.png
